@@ -17,6 +17,7 @@ import time
 
 ROOT=Path(__file__).resolve().parents[1]
 TOKEN='0'*64
+TEST_TIMEOUT=float(os.environ.get('MKS_TEST_TIMEOUT','5'))
 DEVICE='00000000-0000000000000000'
 PREFIX='/v1/devices/'+DEVICE
 
@@ -53,7 +54,7 @@ def main():
             MKS_TEST_BACKUPS=str(root/'backups'),MKS_TEST_RESPRING=str(root/'resprings'))
         def start(environment=env):
             p=subprocess.Popen([str(binary),str(state),TOKEN],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,env=environment)
-            ready=select.select([p.stdout],[],[],5)[0]
+            ready=select.select([p.stdout],[],[],TEST_TIMEOUT)[0]
             assert ready,'HTTP listener failed to start'
             line=p.stdout.readline();assert line.startswith('PORT='),(line,p.stderr.read())
             return p,int(line.split('=')[1])
@@ -64,7 +65,7 @@ def main():
             if body is not None:h['Content-Type']='application/json'
             if key is not None:h['Idempotency-Key']=key
             if headers:h.update(headers)
-            c=http.client.HTTPConnection('127.0.0.1',port,timeout=5)
+            c=http.client.HTTPConnection('127.0.0.1',port,timeout=TEST_TIMEOUT)
             payload=json.dumps(body) if body is not None else None
             path=path.replace('/v1/',PREFIX+'/',1)
             c.request(method,path,payload,h);r=c.getresponse();data=json.loads(r.read());c.close()
@@ -76,7 +77,7 @@ def main():
                 time.sleep(.03)
             raise AssertionError('job timeout')
         def raw(payload):
-            with socket.create_connection(('127.0.0.1',port),timeout=5) as s:
+            with socket.create_connection(('127.0.0.1',port),timeout=TEST_TIMEOUT) as s:
                 payload=payload.replace(b'/v1/',(PREFIX+'/').encode(),1)
                 s.sendall(payload);s.shutdown(socket.SHUT_WR);data=b''
                 while True:
@@ -87,7 +88,7 @@ def main():
         try:
             initial=request('GET','/v1/status');check(initial[1]['profileValid'] is False and initial[1]['deviceId']==DEVICE)
             status=initial[1]
-            check(status['apiVersion']==1 and status['deviceConfigured'] is True and status['version']=='1.16.0')
+            check(status['apiVersion']==1 and status['deviceConfigured'] is True and status['version']=='1.16.1')
             check(status['environment']=={'jailbreak':scheme,'layoutVersion':1})
             check(status['capabilities']=={'spoof':True,'restore':True,'keychainClean':True})
             installation=status['installationId'];check(len(installation)==36)
@@ -138,7 +139,21 @@ def main():
             custom=json.loads((root/'profile.json').read_text())
             check(custom['values']['ProductVersion'].startswith('18.') and custom['values']['BuildVersion'].startswith('22'))
             check(custom['values']['UniqueDeviceID']!=profile['values']['UniqueDeviceID'])
+            # New App settings drive all region suffixes through the daemon.
+            for region,suffix in {'US':'LL','CA':'CL','DE':'DN','CN':'CH','HK':'ZP'}.items():
+                rules.write_text(json.dumps({'schemaVersion':2,'iosMajor':18,'region':region}))
+                _,regional=request('POST','/v1/spoof',{},'region-'+region)
+                check(done(regional)['state']=='succeeded')
+                values=json.loads((root/'profile.json').read_text())['values']
+                check(values['RegionCode']==suffix and values['RegionInfo']==suffix+'/A')
+                check(values['ModelNumber'].endswith(suffix+'/A'))
+                check(values['ProductVersion'].startswith('18.'))
             before=(root/'profile.json').read_bytes();signals=(root/'resprings').read_text()
+            for bad_region in ['XX',None,123]:
+                rules.write_text(json.dumps({'schemaVersion':2,'iosMajor':18,'region':bad_region}))
+                _,invalid_region=request('POST','/v1/spoof',{},'invalid-region-'+str(bad_region))
+                check(done(invalid_region)['state']=='failed')
+                check((root/'profile.json').read_bytes()==before and (root/'resprings').read_text()==signals)
             rules.write_text('{broken')
             _,invalid=request('POST','/v1/spoof',{},'invalid-generation')
             failed=done(invalid)
@@ -149,28 +164,28 @@ def main():
             check(done(recovered)['state']=='succeeded')
             check(json.loads((root/'profile.json').read_text())['enabled'] is False)
             rules.unlink()
-            check((root/'resprings').read_text().count('respring')==4)
+            check((root/'resprings').read_text().count('respring')==9)
             status,clean=request('POST','/v1/keychain/clean',{'confirm':True},'clean-1');check(status==202)
-            result=done(clean);check(result['state']=='succeeded' and result['result']['committed'])
+            result=done(clean);assert result['state']=='succeeded' and result['result'].get('committed'), result;check(True)
             check(sum(result['result']['deleted'].values())==4 and Path(result['result']['backup']).exists())
             receipt=result['result']
             check(receipt['backupCreated'] is True and receipt['backupFormatVersion']==1 and receipt['backupId']==Path(receipt['backup']).stem)
             check(not receipt['outcomeUnknown'])
-            check((root/'resprings').read_text().count('respring')==4)
+            check((root/'resprings').read_text().count('respring')==9)
             check((state/'jobs.json').stat().st_mode&0o777==0o600)
             process.terminate();process.wait(timeout=3)
             process,port=start()
             s,same=request('POST','/v1/spoof',{},'create-1');check(s==202 and same['jobId']==job['jobId'])
             check(request('GET','/v1/status')[1]['installationId']==installation)
             check((state/'device-id').read_text()==DEVICE)
-            time.sleep(.6);check((root/'resprings').read_text().count('respring')==4)
+            time.sleep(.6);check((root/'resprings').read_text().count('respring')==9)
             # Simulate a persisted in-flight job across daemon restart: no replay.
             process.terminate();process.wait(timeout=3)
             saved=json.loads((state/'jobs.json').read_text());saved[0]['state']='running'
             (state/'jobs.json').write_text(json.dumps(saved))
             process,port=start()
             check(request('GET','/v1/jobs/'+job['jobId'])[1]['state']=='interrupted')
-            check((root/'resprings').read_text().count('respring')==4)
+            check((root/'resprings').read_text().count('respring')==9)
             process.terminate();process.wait(timeout=3)
             process,port=start(dict(env,MKS_TEST_RESPRING_FAIL='1'))
             _,job=request('POST','/v1/restore',{},'restart-fails')

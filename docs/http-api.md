@@ -1,4 +1,4 @@
-# MKS 1.15 HTTP API · v1
+# MKS HTTP API · v1
 
 MKS 通过独立的 root daemon 提供 HTTP 服务。在 1.12 已验证的 Rootless 设备上，强制关闭 MKS App、重启桌面后仍可调用；前提是 daemon 仍运行、越狱环境有效，且调用端能连接手机网络。App 右上角「接口文档」展示当前 Wi‑Fi 地址、设备编号、访问令牌与完整示例，右上角「复制」可复制文档。
 
@@ -8,7 +8,13 @@ MKS 通过独立的 root daemon 提供 HTTP 服务。在 1.12 已验证的 Rootl
 
 1.14 增加本地首次绑定、状态描述和备份标识。v1 路由、原状态字段、Bearer 认证、USB UDID 路由、幂等 Key/job 与清理提交语义继续兼容。上述 1.11 / 1.12 真机记录属于历史验收。1.14 本轮的验证范围见文末。
 
-## 1.15 参数校验
+## 1.16.1 版本与地区偏好
+
+App“自定义版本与地区”保存的偏好会用于之后的 `POST /v1/devices/{USB_UDID}/spoof`。请求体仍为 `{}`；本版没有增加远程修改偏好的接口。
+
+偏好保存在主配置同目录的 `generation-options.json`：`{"schemaVersion":2,"iosMajor":17,"region":"CN"}`。支持 US、CA、DE、CN、HK；旧版 schemaVersion 1 继续使用美国。每次生成同步 ModelNumber、RegionCode、RegionInfo，再执行本地 HTML 校验。非法/损坏偏好使任务失败，返回 `generation_settings_invalid`、`stage:profile_generate`、`profileSaved:false`，不覆盖生效配置、不重启桌面。`restore` 不受损坏偏好阻塞。[完整说明](custom-region.md)。
+
+## 1.15 起的参数校验
 
 `spoof` 保存前新增本地 HTML 参数规则检查；失败返回 job 终态 `failed`，结果包含 `error:profile_html_validation_failed`、`stage:profile_validate`、`profileSaved:false`、`retryable:false`、`outcomeUnknown:false`，不写入新配置，不调用桌面重启。HTTP v1 路由、Bearer、幂等和其他动作保持兼容。既有 `profileValid` 仍表示配置解析有效，不代表 HTML 规则或进程注入验证。
 

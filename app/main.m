@@ -110,7 +110,7 @@ static void do_respring(void) {
     self.customButton=[UIButton buttonWithType:UIButtonTypeSystem];
     self.customButton.frame=CGRectMake(20,580,self.view.bounds.size.width-40,48);
     self.customButton.autoresizingMask=UIViewAutoresizingFlexibleWidth;
-    [self.customButton setTitle:@"自定义 iOS 版本" forState:UIControlStateNormal];
+    [self.customButton setTitle:@"自定义版本与地区" forState:UIControlStateNormal];
     self.customButton.titleLabel.font=[UIFont preferredFontForTextStyle:UIFontTextStyleBody];
     self.customButton.accessibilityIdentifier=@"mks.customParameters";
     [self.customButton addTarget:self action:@selector(openCustomParameters) forControlEvents:UIControlEventTouchUpInside];

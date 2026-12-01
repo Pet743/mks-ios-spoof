@@ -1,5 +1,6 @@
 #import <Foundation/Foundation.h>
 #define MKS_CUSTOM_PROFILE_API 1
+#define MKS_CUSTOM_REGION_API 1
 
 NS_ASSUME_NONNULL_BEGIN
 FOUNDATION_EXPORT NSString *MKSConfigPath(void);
@@ -13,6 +14,9 @@ FOUNDATION_EXPORT BOOL MKSWriteProfile(NSDictionary *profile, NSString *path, NS
 FOUNDATION_EXPORT NSDictionary *MKSGenerateProfile(void);
 FOUNDATION_EXPORT NSString *MKSGenerationSettingsPath(void);
 FOUNDATION_EXPORT NSDictionary * _Nullable MKSGenerateProfileUsingSettings(NSString *path, NSError **error);
+FOUNDATION_EXPORT NSString * _Nullable MKSCanonicalRegion(NSString *region);
+FOUNDATION_EXPORT NSDictionary * _Nullable MKSGenerateProfileForOptions(NSInteger major, NSString *region, NSError **error);
+FOUNDATION_EXPORT BOOL MKSSaveGenerationOptions(NSInteger major, NSString *region, NSString *path, NSError **error);
 FOUNDATION_EXPORT BOOL MKSSaveIOSMajor(NSInteger major, NSString *path, NSError **error);
 FOUNDATION_EXPORT NSDictionary * _Nullable MKSGenerateProfileForIOSMajor(NSInteger major, NSError **error);
 FOUNDATION_EXPORT NSString * _Nullable MKSBuildForVersion(NSString *product, NSString *version);

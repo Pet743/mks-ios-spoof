@@ -205,10 +205,15 @@ NSArray<NSString *> *MKSProfileHTMLRuleErrors(NSDictionary *profile) {
     if(!matches(ecid,@"^[0-9A-F]{16}$")) [errors addObject:@"ecid_format"];
     if(!matches(udid,@"^[0-9a-f]{40}$")) [errors addObject:@"udid_format"];
     if(![products containsObject:product]) [errors addObject:@"product_type"];
-    NSString *region=profile[@"values"][@"RegionCode"] ?: @"LL";
-    NSDictionary *suffix=@{@"US":@"LL/A",@"LL":@"LL/A",@"CA":@"CL/A",@"CL":@"CL/A",
-        @"DE":@"DN/A",@"DN":@"DN/A",@"CN":@"CH/A",@"CH":@"CH/A",@"HK":@"ZP/A",@"ZP":@"ZP/A"};
-    if(![part hasSuffix:suffix[region] ?: @"LL/A"]) [errors addObject:@"region_suffix"];
+    // Legacy 14-field exports carry their region in ModelNumber only.
+    NSString *region=profile[@"values"][@"RegionCode"];
+    if (!region && part.length>=4) region=[part substringWithRange:NSMakeRange(part.length-4,2)];
+    NSString *canonical=MKSCanonicalRegion(region);
+    NSDictionary *suffixes=@{@"US":@"LL/A",@"CA":@"CL/A",@"DE":@"DN/A",@"CN":@"CH/A",@"HK":@"ZP/A"};
+    NSString *suffix=canonical?suffixes[canonical]:nil;
+    if (!suffix || ![part hasSuffix:suffix]) [errors addObject:@"region_suffix"];
+    NSString *info=profile[@"values"][@"RegionInfo"];
+    if (info && ![info isEqual:suffix]) [errors addObject:@"region_info"];
     if(!matches(board,@"^D[0-9]{2}AP$")) [errors addObject:@"board_format"];
     if(!matches(chip,@"^T[7-8][0-9]{3}$")) [errors addObject:@"chip_format"];
     if(!matches(build,@"^[0-9]{2}[A-Z][0-9]{2,3}$")) [errors addObject:@"build_format"];
@@ -226,6 +231,11 @@ NSString *MKSGenerationSettingsPath(void) {
 NSString *MKSBuildForVersion(NSString *product,NSString *version) {
     if (![product isKindOfClass:NSString.class] || ![version isKindOfClass:NSString.class]) return nil;
     return MKSVersionBuildCatalog()[product][version];
+}
+NSString *MKSCanonicalRegion(NSString *region) {
+    if (![region isKindOfClass:NSString.class]) return nil;
+    return @{@"US":@"US",@"LL":@"US",@"CA":@"CA",@"CL":@"CA",@"DE":@"DE",@"DN":@"DE",
+             @"CN":@"CN",@"CH":@"CN",@"HK":@"HK",@"ZP":@"HK"}[region];
 }
 static NSDictionary *regionSuffixes(void) {
     return @{@"US":@"LL/A",@"LL":@"LL/A",@"CA":@"CL/A",@"CL":@"CL/A",@"DE":@"DN/A",@"DN":@"DN/A",
@@ -270,6 +280,12 @@ static NSDictionary *MKSProfileWithCustomValues(NSDictionary *base,NSDictionary 
     return checkedCustomProfile(@{@"schemaVersion":@2,@"enabled":@YES,@"name":@"自定义参数",@"values":v},error);
 }
 NSDictionary *MKSGenerateProfileForIOSMajor(NSInteger major,NSError **error) {
+    return MKSGenerateProfileForOptions(major,@"US",error);
+}
+NSDictionary *MKSGenerateProfileForOptions(NSInteger major,NSString *region,NSError **error) {
+    NSString *canonical=MKSCanonicalRegion(region);
+    if (!canonical) { fail(error,@"请选择美国、加拿大、德国、中国大陆或香港。");return nil; }
+    NSString *suffix=regionSuffixes()[canonical];
     if (major<16 || major>18) { fail(error,@"请选择 iOS 16、17 或 18。");return nil; }
     // Pick real version/build pairs whose strings also satisfy the supplied HTML.
     // The older model supplies iOS 16; the existing default model supplies 17/18.
@@ -285,7 +301,8 @@ NSDictionary *MKSGenerateProfileForIOSMajor(NSInteger major,NSError **error) {
     NSString *version=versions[arc4random_uniform((uint32_t)versions.count)];
     NSDictionary *edits=@{@"ProductType":product,@"ProductVersion":version,@"BuildVersion":catalog[version],
         @"HWModelStr":major==16?@"D73AP":@"D84AP",@"HardwarePlatform":major==16?@"T8120":@"T8130",
-        @"ModelNumber":major==16?@"MQ0G3LL/A":@"MU773LL/A",@"RegionCode":@"LL",@"RegionInfo":@"LL/A"};
+        @"ModelNumber":[(major==16?@"MQ0G3":@"MU773") stringByAppendingString:suffix],
+        @"RegionCode":[suffix substringToIndex:2],@"RegionInfo":suffix};
     return MKSProfileWithCustomValues(MKSGenerateProfile(),edits,error);
 }
 NSDictionary *MKSGenerateProfileUsingSettings(NSString *path,NSError **error) {
@@ -297,24 +314,32 @@ NSDictionary *MKSGenerateProfileUsingSettings(NSString *path,NSError **error) {
     if (!S_ISREG(st.st_mode) || st.st_size<=0 || st.st_size>65536) { fail(error,@"生成规则文件无效。");return nil; }
     NSData *data=[NSData dataWithContentsOfFile:path];
     id settings=data?[NSJSONSerialization JSONObjectWithData:data options:0 error:NULL]:nil;
-    if (![settings isKindOfClass:NSDictionary.class] || [settings count]!=2 ||
+    if (![settings isKindOfClass:NSDictionary.class] ||
         ![settings[@"schemaVersion"] isKindOfClass:NSNumber.class] ||
         CFGetTypeID((__bridge CFTypeRef)settings[@"schemaVersion"])==CFBooleanGetTypeID() ||
-        ![settings[@"schemaVersion"] isEqual:@1] || ![settings[@"iosMajor"] isKindOfClass:NSNumber.class] ||
+        !((([settings[@"schemaVersion"] isEqual:@1]) && [settings count]==2) ||
+          (([settings[@"schemaVersion"] isEqual:@2]) && [settings count]==3 && MKSCanonicalRegion(settings[@"region"]))) ||
+        ![settings[@"iosMajor"] isKindOfClass:NSNumber.class] ||
         CFGetTypeID((__bridge CFTypeRef)settings[@"iosMajor"])==CFBooleanGetTypeID() ||
         ![@[@16,@17,@18] containsObject:settings[@"iosMajor"]]) {
-        fail(error,@"生成规则无效，请在自定义 iOS 版本中选择 16、17 或 18 后重新保存。");return nil;
+        fail(error,@"生成规则无效，请重新选择 iOS 大版本和地区后保存。");return nil;
     }
-    return MKSGenerateProfileForIOSMajor([settings[@"iosMajor"] integerValue],error);
+    return MKSGenerateProfileForOptions([settings[@"iosMajor"] integerValue],settings[@"region"] ?: @"US",error);
 }
-BOOL MKSSaveIOSMajor(NSInteger major,NSString *path,NSError **error) {
-    if (!MKSGenerateProfileForIOSMajor(major,error)) return NO;
-    NSDictionary *settings=@{@"schemaVersion":@1,@"iosMajor":@(major)};
+static BOOL saveGenerationSettings(NSDictionary *settings,NSString *path,NSError **error) {
     NSData *data=[NSJSONSerialization dataWithJSONObject:settings options:NSJSONWritingPrettyPrinted|NSJSONWritingSortedKeys error:error];
     if (!data || ![data writeToFile:path options:NSDataWritingAtomic error:error]) return NO;
     if (chmod(path.fileSystemRepresentation,0644)!=0) return fail(error,@"规则已保存，但设置读取权限失败。");
     if (![data isEqual:[NSData dataWithContentsOfFile:path]]) return fail(error,@"生成规则回读不一致。");
     return YES;
+}
+BOOL MKSSaveIOSMajor(NSInteger major,NSString *path,NSError **error) {
+    if (!MKSGenerateProfileForIOSMajor(major,error)) return NO;
+    return saveGenerationSettings(@{@"schemaVersion":@1,@"iosMajor":@(major)},path,error);
+}
+BOOL MKSSaveGenerationOptions(NSInteger major,NSString *region,NSString *path,NSError **error) {
+    if (!MKSGenerateProfileForOptions(major,region,error)) return NO;
+    return saveGenerationSettings(@{@"schemaVersion":@2,@"iosMajor":@(major),@"region":MKSCanonicalRegion(region)},path,error);
 }
 
 id MKSMGValue(NSDictionary *p, NSString *key) {
