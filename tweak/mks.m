@@ -19,10 +19,13 @@ typedef uint32_t IOOptionBits;
 static __thread unsigned int readingProfile;
 static MKSProfileStore *store;
 #if defined(MKS_ROOTHIDE)
-static BOOL storeKitIdentityReads;
-static BOOL storeKitRegistryKey(CFStringRef key) {
-    return storeKitIdentityReads && key &&
-        (CFEqual(key,CFSTR("IOPlatformUUID")) || CFEqual(key,CFSTR("serial-number")));
+static BOOL commerceIdentityReads;
+static BOOL commerceRegistryKey(CFStringRef key) {
+    return commerceIdentityReads && key &&
+        [@[@"IOPlatformUUID", @"serial-number", @"IOPlatformSerialNumber",
+           @"unique-chip-id", @"die-id", @"IOMACAddress", @"mac-address-wifi0",
+           @"mac-address-bluetooth0", @"local-mac-address", @"udid-version"]
+            containsObject:(__bridge NSString *)key];
 }
 #endif
 static NSDictionary *currentProfile(void) {
@@ -117,9 +120,9 @@ static CFTypeRef (*orig_IORegistryEntryCreateCFProperty)(io_registry_entry_t,CFS
 static CFTypeRef __attribute__((unused)) my_IORegistryEntryCreateCFProperty(io_registry_entry_t entry,CFStringRef key,CFAllocatorRef alloc,IOOptionBits options) {
     CFTypeRef original=orig_IORegistryEntryCreateCFProperty?orig_IORegistryEntryCreateCFProperty(entry,key,alloc,options):NULL;
 #if defined(MKS_ROOTHIDE)
-    // Only StoreKit's UUID and serial properties use this additional path.
-    // In particular board-id keeps its native binary representation.
-    if (!storeKitRegistryKey(key)) return original;
+    // Commerce processes use the same identity key set for Create and Search.
+    // Only replace existing, typed properties; board-id remains native.
+    if (!commerceRegistryKey(key)) return original;
 #endif
     @autoreleasepool {
         id value=key?MKSRegistryValue(currentProfile(),(__bridge NSString *)key,(__bridge id)original):nil;
@@ -145,9 +148,9 @@ static CFTypeRef my_IORegistryEntrySearchCFProperty(io_registry_entry_t entry,co
 #endif
     CFTypeRef original=orig_IORegistryEntrySearchCFProperty?orig_IORegistryEntrySearchCFProperty(entry,plane,key,alloc,options):NULL;
 #if defined(MKS_ROOTHIDE)
-    // Other RootHide processes retain their original whitelist. StoreKit adds
+    // Other RootHide processes retain their original whitelist. Commerce adds
     // UUID/serial only after a native property exists; board-id stays native.
-    if (!storeKitRegistryKey(key)) return original;
+    if (!commerceRegistryKey(key)) return original;
     @autoreleasepool {
         id value=MKSRegistryValue(currentProfile(),(__bridge NSString *)key,(__bridge id)original);
         if (!value) return original;
@@ -256,9 +259,9 @@ static int __attribute__((unused)) my_sysctl(int *name,u_int count,void *out,siz
 }
 
 #if defined(MKS_ROOTHIDE)
-static BOOL useStoreKitIdentityReads(NSString *processName) {
-    // Keep the verified authentication-process behavior. Expose matching
-    // String, sysctl and system-version answers only in the purchase daemon.
+static BOOL useCommerceIdentityReads(NSString *processName) {
+    // Extending this policy to AppStore/appstored/itunesstored caused a
+    // real-device "Cannot Connect" regression. Keep their proven native paths.
     return [processName isEqualToString:@"storekitd"];
 }
 #endif
@@ -321,7 +324,7 @@ __attribute__((constructor)) static void mks_init(void) {
         dlopen("/usr/lib/libMobileGestalt.dylib",RTLD_LAZY|RTLD_GLOBAL);
         dlopen("/System/Library/Frameworks/IOKit.framework/IOKit",RTLD_LAZY|RTLD_GLOBAL);
 #if defined(MKS_ROOTHIDE)
-        BOOL extendedIdentityReads=storeKitIdentityReads=useStoreKitIdentityReads(NSProcessInfo.processInfo.processName);
+        BOOL extendedIdentityReads=commerceIdentityReads=useCommerceIdentityReads(NSProcessInfo.processInfo.processName);
 #else
         BOOL extendedIdentityReads=YES;
 #endif
@@ -352,7 +355,7 @@ __attribute__((constructor)) static void mks_init(void) {
         installPrivateGetters(message);
         privateMessageInstaller=message;
         _dyld_register_func_for_add_image(onImageLoaded);
-        NSLog(@"MKS 1.16.0: MG=%d/%d IO=%d/%d sysctl=%d/%d",orig_MGCopyAnswer!=NULL || orig_MGCopyAnswerInternal!=NULL,orig_MGGetStringAnswer!=NULL,
+        NSLog(@"MKS 1.16.2: MG=%d/%d IO=%d/%d sysctl=%d/%d",orig_MGCopyAnswer!=NULL || orig_MGCopyAnswerInternal!=NULL,orig_MGGetStringAnswer!=NULL,
             orig_IORegistryEntryCreateCFProperty!=NULL,orig_IORegistryEntrySearchCFProperty!=NULL,orig_sysctl!=NULL,orig_sysctlbyname!=NULL);
     }
 }

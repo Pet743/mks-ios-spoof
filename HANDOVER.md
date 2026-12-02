@@ -1,5 +1,7 @@
 # MKS 项目交接总文档
 
+2026-12-02：RootHide 1.16.2 / 135 补齐 storekitd 八个 IOKit Create 属性；两台安装与商店加载通过，用户自行复测内购。build 134 扩大 AppStore/appstored/itunesstored 读取导致连接回归，已撤回，不应分发。最终包仅保留 storekitd 补齐。详见 docs/releases/v1.16.2.md。
+
 2026-12-01 更新：**1.16.1 / 133 预发布**基于 `e63a859`（1.16.0 / 132）增加五个地区选择及 App/HTTP 共用偏好，严格核对型号后缀、RegionCode、RegionInfo。原始 HTML `verify()` 对 600 组有效参数和 1,200 组错误对照的判断全部符合预期。RootHide 已覆盖安装，App/包版本、daemon 运行和配置哈希保留已核对；本轮未执行真实改机、购买或 Keychain 清理。稳定发布仍为 1.15.14。[发布与验证](docs/releases/v1.16.1.md) · [使用与回退](docs/custom-region.md)。
 
 2026-11-27 更新：1.16.0 / 132 预发布增加 iOS 16／17／18 大版本选择、配套小版本/build 生成以及 App/HTTP 共用偏好。RootHide 真机已安装并核验版本、服务和 USB 配对；现有参数及绑定保留。用户报告同机还原后可内购、启用改机后失败，具体原因未定位，本版未通过内购验收。稳定发布仍为 1.15.14。[1.16.0 发布说明](docs/releases/v1.16.0.md) · [使用说明](docs/custom-ios-version.md)。下文为历史记录。

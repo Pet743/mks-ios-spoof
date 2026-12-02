@@ -45,10 +45,10 @@ int main(int argc,char **argv) {
         NSString *path=@(argv[1]);
         NSDictionary *profile=MKSGenerateProfile();
 #if defined(MKS_ROOTHIDE)
-        CHECK(useStoreKitIdentityReads(@"storekitd"));
-        for (NSString *name in @[@"AppStore",@"akd",@"accountsd",@"amsaccountsd",@"appstored",@"itunesstored",@"storekitd-helper",@""])
-            CHECK(!useStoreKitIdentityReads(name));
-        CHECK(!useStoreKitIdentityReads(nil));
+        CHECK(useCommerceIdentityReads(@"storekitd"));
+        for (NSString *name in @[@"AppStore",@"appstored",@"itunesstored",@"akd",@"accountsd",@"amsaccountsd",@"lockdownd",@"passd",@"Game",@"storekitd-helper",@"appstored-helper",@"appstore",@""])
+            CHECK(!useCommerceIdentityReads(name));
+        CHECK(!useCommerceIdentityReads(nil));
         NSDictionary *generated=profile[@"values"];
         CHECK([generated[@"ProductType"] isEqual:@"iPhone16,2"]);
         CHECK([generated[@"HWModelStr"] isEqual:@"D84AP"]);
@@ -173,7 +173,7 @@ int main(int argc,char **argv) {
             if(answer)CFRelease(answer);
         }
         orig_IORegistryEntrySearchCFProperty=missingSearch;
-        storeKitIdentityReads=YES;
+        commerceIdentityReads=YES;
         orig_IORegistryEntrySearchCFProperty=presentSearch;
         orig_IORegistryEntryCreateCFProperty=presentCreate;
         for (NSString *key in @[@"IOPlatformUUID",@"serial-number",@"board-id"]) {
@@ -187,7 +187,34 @@ int main(int argc,char **argv) {
             if (patched) CFRelease(patched);
             if (native) CFRelease(native);
         }
-        storeKitIdentityReads=NO;
+        // Create must cover the existing Search identity whitelist, preserve
+        // CFData/string/number shape, and never fabricate a missing property.
+        for (NSString *key in registryKeys) {
+            CFTypeRef native=presentCreate(0,(__bridge CFStringRef)key,NULL,0);
+            id expected=MKSRegistryValue(profile,key,(__bridge id)native);
+            CFTypeRef patched=my_IORegistryEntryCreateCFProperty(0,(__bridge CFStringRef)key,NULL,0);
+            CHECK(patched && [(__bridge id)patched isEqual:expected]);
+            CHECK(CFGetTypeID(patched)==CFGetTypeID(native));
+            if(patched)CFRelease(patched);
+            if(native)CFRelease(native);
+        }
+        CFTypeRef unknown=my_IORegistryEntryCreateCFProperty(0,CFSTR("UnrelatedProperty"),NULL,0);
+        CFTypeRef nativeUnknown=presentCreate(0,CFSTR("UnrelatedProperty"),NULL,0);
+        CHECK([(__bridge id)unknown isEqual:(__bridge id)nativeUnknown]);
+        CFRelease(unknown);CFRelease(nativeUnknown);
+        orig_IORegistryEntryCreateCFProperty=NULL;
+        for (NSString *key in registryKeys)
+            CHECK(my_IORegistryEntryCreateCFProperty(0,(__bridge CFStringRef)key,NULL,0)==NULL);
+        CHECK(my_IORegistryEntryCreateCFProperty(0,NULL,NULL,0)==NULL);
+        orig_IORegistryEntryCreateCFProperty=presentCreate;
+        commerceIdentityReads=NO;
+        // Non-commerce processes retain their original Create behavior.
+        for (NSString *key in registryKeys) {
+            CFTypeRef native=presentCreate(0,(__bridge CFStringRef)key,NULL,0);
+            CFTypeRef patched=my_IORegistryEntryCreateCFProperty(0,(__bridge CFStringRef)key,NULL,0);
+            CHECK([(__bridge id)patched isEqual:(__bridge id)native]);
+            CFRelease(native);CFRelease(patched);
+        }
         orig_IORegistryEntrySearchCFProperty=missingSearch;
 #endif
         orig_MGCopyAnswerInternal=missingAnswer;
@@ -199,9 +226,9 @@ int main(int argc,char **argv) {
         CHECK(my_sysctlbyname("hw.machine",buffer,&length,NULL,0)==77 && sysctlCalls==3);
         CHECK(my_sysctl(mib,2,buffer,&length,NULL,0)==77 && sysctlCalls==4);
 #if defined(MKS_ROOTHIDE)
-        storeKitIdentityReads=YES;
+        commerceIdentityReads=YES;
         orig_IORegistryEntrySearchCFProperty=presentSearch;
-        for (NSString *key in @[@"IOPlatformUUID",@"serial-number"]) {
+        for (NSString *key in [registryKeys arrayByAddingObjectsFromArray:@[@"IOPlatformUUID",@"serial-number"]]) {
             CFTypeRef native=presentCreate(0,(__bridge CFStringRef)key,NULL,0);
             CFTypeRef restored=my_IORegistryEntryCreateCFProperty(0,(__bridge CFStringRef)key,NULL,0);
             CHECK([(__bridge id)restored isEqual:(__bridge id)native]);
@@ -211,7 +238,7 @@ int main(int argc,char **argv) {
             if (restored) CFRelease(restored);
             if (native) CFRelease(native);
         }
-        storeKitIdentityReads=NO;
+        commerceIdentityReads=NO;
         orig_IORegistryEntrySearchCFProperty=missingSearch;
 #endif
         type=99;

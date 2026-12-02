@@ -1,6 +1,8 @@
 # MKS 改机
 
-**预发布 1.16.1 / 133：** 自定义页面增加美国、加拿大、德国、中国大陆、香港地区选择，型号后缀与地区字段同步生成；App 与 HTTP 共用偏好，逐条执行“认证通过”的 HTML 本地规则检查。[使用说明](docs/custom-region.md)。
+**预发布 1.16.2 / 135（RootHide）：** 补齐 StoreKit 购买进程的八个 IOKit 单属性读取入口。两台设备已安装，App Store 内容加载正常；实际内购由用户复测中。[版本说明](docs/releases/v1.16.2.md) · [下载 RootHide 1.16.2](https://github.com/Pet743/mks-ios-spoof/releases/tag/v1.16.2)。
+
+**历史预发布 1.16.1 / 133：** 自定义页面增加美国、加拿大、德国、中国大陆、香港地区选择，型号后缀与地区字段同步生成；App 与 HTTP 共用偏好，逐条执行“认证通过”的 HTML 本地规则检查。[使用说明](docs/custom-region.md)。
 
 **历史预发布 1.16.0 / 132：** 自定义只选择 iOS 16、17 或 18，小版本、build 及其余参数自动生成并逐条执行 HTML 规则校验。保存偏好后 App 和 HTTP 共用；当前生效参数不会因预览而改变。[使用和校验依据](docs/custom-ios-version.md)。
 
@@ -12,12 +14,12 @@
 
 [下载 1.16.1 预发布](https://github.com/Pet743/mks-ios-spoof/releases/tag/v1.16.1) · [下载稳定版](https://github.com/Pet743/mks-ios-spoof/releases/latest) · [安装说明](docs/install.md) · [新设备：Mac + USB 快速安装 RootHide](docs/install-usb-roothide.md) · [DPP 对照与复测记录](docs/roothide-login-compatibility.md)。
 
-自用 iOS 越狱工具，当前预发布版本 **1.16.1**（稳定发布为 **1.15.14**），提供 Rootless 和 RootHide 两个安装包。提供一键改机、恢复原机、全局 Keychain 清理，以及同一 Wi-Fi 内的 HTTP 调用。无卡密、激活或远程授权。
+自用 iOS 越狱工具，当前 RootHide 预发布版本 **1.16.2 / 135**，Rootless 仍为 **1.16.1**（稳定发布为 **1.15.14**）。提供一键改机、恢复原机、全局 Keychain 清理，以及同一 Wi-Fi 内的 HTTP 调用。无卡密、激活或远程授权。
 
 | 越狱环境 | DEB 架构 | 下载 |
 | --- | --- | --- |
 | Rootless（固定 `/var/jb`） | `iphoneos-arm64` | [Rootless DEB](https://github.com/Pet743/mks-ios-spoof/releases/download/v1.16.1/mks_1.16.1_rootless_iphoneos-arm64.deb) |
-| RootHide（RootHide bootstrap + ElleKit） | `iphoneos-arm64e` | [RootHide DEB](https://github.com/Pet743/mks-ios-spoof/releases/download/v1.16.1/mks_1.16.1_roothide_iphoneos-arm64e.deb) |
+| RootHide（RootHide bootstrap + ElleKit） | `iphoneos-arm64e` | [RootHide DEB](https://github.com/Pet743/mks-ios-spoof/releases/download/v1.16.2/mks_1.16.2_roothide_iphoneos-arm64e.deb) |
 
 ## 1.16.1 更新与已知问题
 

@@ -20,7 +20,7 @@ static NSString *fingerprint(id value) {
 }
 static void emit(NSDictionary *payload) {
     NSMutableDictionary *result=[payload mutableCopy];
-    result[@"run"]=@"roothide-1.15-20261123";
+    result[@"run"]=@"roothide-1.16.2-build135";
     result[@"process"]=NSProcessInfo.processInfo.processName;
     result[@"pid"]=@(getpid());
     NSData *data=[NSJSONSerialization dataWithJSONObject:result options:NSJSONWritingSortedKeys error:NULL];
@@ -88,7 +88,7 @@ static void sample(NSDictionary *profile,NSError *readError,BOOL readable) {
     CFTypeRef (*search)(IOEntry,const char *,CFStringRef,CFAllocatorRef,uint32_t)=dlsym(RTLD_DEFAULT,"IORegistryEntrySearchCFProperty");
     if (matching && service && property) {
         IOEntry entry=service(0,matching("IOPlatformExpertDevice"));
-        if (entry) for (NSString *key in @[@"IOPlatformSerialNumber",@"IOPlatformUUID",@"unique-chip-id",@"die-id",@"board-id",@"mac-address-wifi0",@"mac-address-bluetooth0"]) {
+        if (entry) for (NSString *key in @[@"IOPlatformSerialNumber",@"serial-number",@"IOPlatformUUID",@"unique-chip-id",@"die-id",@"mac-address-wifi0",@"mac-address-bluetooth0",@"IOMACAddress",@"local-mac-address",@"udid-version"]) {
             CFTypeRef value=property(entry,(__bridge CFStringRef)key,NULL,0);
             answer(phase,@"IORegistryCreate",key,(__bridge id)value,MKSRegistryValue(profile,key,(__bridge id)value));
             if (value) CFRelease(value);
