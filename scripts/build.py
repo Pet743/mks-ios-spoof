@@ -182,7 +182,7 @@ def tweak_filter(scheme):
             'SpringBoard', 'ptpd', 'lsd', 'appstored', 'atc', 'CommCenter',
             'adid', 'homed', 'itunesstored', 'cloudd', 'familycircled',
             'storebookkeeperd', 'itunescloudd', 'identityservicesd', 'absd',
-            'fairplayd.H2', 'SIMSetupUIService', 'accountsd', 'akd', 'lockdownd',
+            'fairplayd.H2', 'SIMSetupUIService', 'accountsd', 'akd',
         ],
     }}
     return plistlib.dumps(info)

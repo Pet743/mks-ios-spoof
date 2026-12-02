@@ -14,7 +14,6 @@
 		<array>
 			<string>SpringBoard</string>
 			<string>Preferences</string>
-			<string>lockdownd</string>
 			<string>appstored</string>
 			<string>itunesstored</string>
 			<string>identityservicesd</string>

@@ -8,7 +8,7 @@
 static int target(const char *name) {
     static const char *names[] = {
         "AppStore", "akd", "accountsd", "amsaccountsd", "appstored",
-        "itunesstored", "lockdownd", "itunescloudd", "identityservicesd",
+        "itunesstored", "itunescloudd", "identityservicesd",
         "adid", "fairplayd.H2", "storebookkeeperd", NULL
     };
     for (unsigned i=0; names[i]; i++) if (!strcmp(name,names[i])) return 1;

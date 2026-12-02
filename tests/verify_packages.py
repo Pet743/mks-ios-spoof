@@ -68,7 +68,7 @@ def verify_package(scheme, architecture, prefix, ipa):
     assert launch['StandardOutPath'] == f'{system_root}/var/mobile/mksd.out'
     assert launch['StandardErrorPath'] == f'{system_root}/var/mobile/mksd.err'
     tweak = plistlib.loads(files[f'{prefix}/{TWEAK_DIR}/mks.plist'][1])
-    assert {'adid', 'CommCenter', 'SpringBoard', 'lockdownd'} <= set(tweak['Filter']['Executables'])
+    assert {'adid', 'CommCenter', 'SpringBoard'} <= set(tweak['Filter']['Executables'])
     expected_tweak = plistlib.loads((ROOT / 'tweak/mks.plist').read_bytes())
     if roothide:
         expected_tweak = {'Filter': {
@@ -76,9 +76,11 @@ def verify_package(scheme, architecture, prefix, ipa):
             'Executables': ['SpringBoard', 'ptpd', 'lsd', 'appstored', 'atc', 'CommCenter',
                 'adid', 'homed', 'itunesstored', 'cloudd', 'familycircled',
                 'storebookkeeperd', 'itunescloudd', 'identityservicesd', 'absd',
-                'fairplayd.H2', 'SIMSetupUIService', 'accountsd', 'akd', 'lockdownd'],
+                'fairplayd.H2', 'SIMSetupUIService', 'accountsd', 'akd'],
         }}
     assert tweak == expected_tweak, 'Packaged injection scope differs from the verified scheme'
+    assert 'lockdownd' not in tweak['Filter']['Executables']
+    assert 'storekitd' not in tweak['Filter']['Executables']
     assert 'akd' in tweak['Filter']['Executables']
     assert 'com.apple.AppStore' in tweak['Filter']['Bundles']
     assert {'accountsd', 'appstored', 'itunesstored'} <= set(tweak['Filter']['Executables'])
