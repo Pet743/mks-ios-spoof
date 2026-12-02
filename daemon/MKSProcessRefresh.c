@@ -1,6 +1,7 @@
 #include "MKSProcessRefresh.h"
 #include <errno.h>
 #include <signal.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
@@ -17,6 +18,17 @@ static int target(const char *name) {
 }
 
 typedef struct { pid_t pid; char name[64]; int finished, signaled; } Process;
+
+// Record each captured StoreKit PID, not just aggregate signal success.
+// Logs contain only process metadata; errno is meaningful only on error events.
+static void storeKitEvent(const Process *p, const char *state, int error) {
+#ifndef MKS_REFRESH_TEST
+    if (!strcmp(p->name,"storekitd"))
+        fprintf(stderr,"MKS refresh process=storekitd old_pid=%d state=%s errno=%d\n",p->pid,state,error);
+#else
+    (void)p;(void)state;(void)error;
+#endif
+}
 
 // A disappeared PID or a reused PID with another name means the original
 // process has ended. Never signal a PID after its name changes.
@@ -64,10 +76,14 @@ int MKSRefreshWithOps(const MKSProcessOps *ops, MKSRefreshResult *result) {
         if (!target(name)) continue;
         Process *p=&processes[result->matched++];p->pid=pids[i];
         memcpy(p->name,name,sizeof(p->name));p->name[sizeof(p->name)-1]=0;
+        storeKitEvent(p,"captured",0);
     }
     free(pids);
     // A failed inventory must not be reported as a successful refresh.
-    if (result->errors) { free(processes); return -1; }
+    if (result->errors) {
+        for (unsigned i=0;i<result->matched;i++) storeKitEvent(&processes[i],"inventory_failed",0);
+        free(processes); return -1;
+    }
     for (unsigned attempt=0; attempt<=60; attempt++) {
         unsigned pending=0;
         for (unsigned i=0; i<result->matched; i++) {
@@ -75,19 +91,25 @@ int MKSRefreshWithOps(const MKSProcessOps *ops, MKSRefreshResult *result) {
             int state=alive(ops,p);
             if (state==0) {
                 p->finished=1;result->finished++;
+                storeKitEvent(p,"original_exited_or_replaced",0);
                 continue;
             }
-            if (state<0) { p->finished=1;result->errors++;continue; }
+            if (state<0) { storeKitEvent(p,"probe_failed",errno);p->finished=1;result->errors++;continue; }
             // An unreadable, still-live PID is pending, never permission to kill.
             if (state==1 && !p->signaled) {
-                if (!ops->signal(ops->context,p->pid,SIGKILL)) { result->signaled++;p->signaled=1; }
-                else if (errno==ESRCH) { p->finished=1;result->finished++;continue; }
-                else { p->finished=1;result->errors++;continue; }
+                if (!ops->signal(ops->context,p->pid,SIGKILL)) { result->signaled++;p->signaled=1;storeKitEvent(p,"signal_sent",0); }
+                else if (errno==ESRCH) { storeKitEvent(p,"original_exited",0);p->finished=1;result->finished++;continue; }
+                else { storeKitEvent(p,"signal_failed",errno);p->finished=1;result->errors++;continue; }
             }
             pending++;
         }
         if (!pending) break;
-        if (attempt==60) { result->timedOut=pending; break; }
+        if (attempt==60) {
+            result->timedOut=pending;
+            for (unsigned i=0;i<result->matched;i++)
+                if (!processes[i].finished) storeKitEvent(&processes[i],"timeout",0);
+            break;
+        }
         ops->pause(ops->context,50);
     }
     free(processes);

@@ -1,6 +1,6 @@
 # MKS 安装与升级（当前预发布 1.16.1 / 133）
 
-**RootHide 最新预发布：1.16.2 / 135。** 从 [1.16.2 发布页](https://github.com/Pet743/mks-ios-spoof/releases/tag/v1.16.2) 下载 RootHide DEB 与 `SHA256SUMS-1.16.2`。两台安装及 App Store 加载已验证，实际内购仍待用户复测；本次未发布 Rootless 1.16.2。下文历史版本示例仅供安装流程参考。
+**RootHide 最新预发布：1.16.3 / 136。** 从 [1.16.3 发布页](https://github.com/Pet743/mks-ios-spoof/releases/tag/v1.16.3) 下载 RootHide DEB 与 `SHA256SUMS-1.16.3`。安装及旧购买进程退出已验证，实际内购尚待回归；本次未发布 Rootless 1.16.3。下文历史版本示例仅供安装流程参考。
 
 ## 新设备快速开始
 

@@ -1,6 +1,6 @@
 # 新设备：Mac + USB 安装 MKS RootHide
 
-**RootHide 最新预发布：1.16.2 / 135。** 从 [1.16.2 发布页](https://github.com/Pet743/mks-ios-spoof/releases/tag/v1.16.2) 下载 RootHide DEB 与 `SHA256SUMS-1.16.2`。两台安装及 App Store 加载已验证，实际内购仍待用户复测；本次未发布 Rootless 1.16.2。下文历史版本示例仅供安装流程参考。
+**RootHide 最新预发布：1.16.3 / 136。** 从 [1.16.3 发布页](https://github.com/Pet743/mks-ios-spoof/releases/tag/v1.16.3) 下载 RootHide DEB 与 `SHA256SUMS-1.16.3`。安装及旧购买进程退出已验证，实际内购尚待回归；本次未发布 Rootless 1.16.3。下文历史版本示例仅供安装流程参考。
 
 **需要自定义地区时使用 [1.16.1 预发布](https://github.com/Pet743/mks-ios-spoof/releases/tag/v1.16.1)，App 版本为 1.16.1 / 133。**本文第 3 步的 `/releases/latest` 自动下载脚本只选择正式版（目前 1.15.14），不会选择预发布。安装 1.16.1 时，从上述发布页下载 RootHide DEB 与 `SHA256SUMS-1.16.1`，核对文件 SHA-256 后，将包另存为 `MKS-roothide.deb`，继续第 4、5 步；版本核对以上述发布页为准。升级/回退偏好规则见[自定义地区说明](custom-region.md)。
 

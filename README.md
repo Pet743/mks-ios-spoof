@@ -1,6 +1,8 @@
 # MKS 改机
 
-**预发布 1.16.2 / 135（RootHide）：** 补齐 StoreKit 购买进程的八个 IOKit 单属性读取入口。两台设备已安装，App Store 内容加载正常；实际内购由用户复测中。[版本说明](docs/releases/v1.16.2.md) · [下载 RootHide 1.16.2](https://github.com/Pet743/mks-ios-spoof/releases/tag/v1.16.2)。
+**预发布 RootHide 1.16.3 / 136：** 基于 1.16.2 增加 StoreKit 原进程刷新阶段日志和异常场景回归；保留原有身份读取策略。[版本说明](docs/releases/v1.16.3.md)。
+
+**历史预发布 1.16.2 / 135（RootHide）：** 补齐 StoreKit 购买进程的八个 IOKit 单属性读取入口。两台设备已安装，App Store 内容加载正常；实际内购由用户复测中。[版本说明](docs/releases/v1.16.2.md) · [下载 RootHide 1.16.2](https://github.com/Pet743/mks-ios-spoof/releases/tag/v1.16.2)。
 
 **历史预发布 1.16.1 / 133：** 自定义页面增加美国、加拿大、德国、中国大陆、香港地区选择，型号后缀与地区字段同步生成；App 与 HTTP 共用偏好，逐条执行“认证通过”的 HTML 本地规则检查。[使用说明](docs/custom-region.md)。
 
@@ -12,14 +14,14 @@
 
 **历史版本 1.15.12 / 128：** 无双重认证测试账号已按“确认退出 → MKS 正常改机 → 一次密码登录 → 重开保持”完成，用户后台核对机型、系统及 IMEI 一致。双重认证账号仍存在验证返回后未登录、需要再次提交密码的问题，本版没有宣称解决这一流程。v1.15.4 原始标签与安装包保留。[完整验收与已知问题](docs/roothide-login-compatibility.md)。
 
-[下载 1.16.1 预发布](https://github.com/Pet743/mks-ios-spoof/releases/tag/v1.16.1) · [下载稳定版](https://github.com/Pet743/mks-ios-spoof/releases/latest) · [安装说明](docs/install.md) · [新设备：Mac + USB 快速安装 RootHide](docs/install-usb-roothide.md) · [DPP 对照与复测记录](docs/roothide-login-compatibility.md)。
+[下载 RootHide 1.16.3 预发布](https://github.com/Pet743/mks-ios-spoof/releases/tag/v1.16.3) · [下载稳定版](https://github.com/Pet743/mks-ios-spoof/releases/latest) · [安装说明](docs/install.md) · [新设备：Mac + USB 快速安装 RootHide](docs/install-usb-roothide.md) · [DPP 对照与复测记录](docs/roothide-login-compatibility.md)。
 
-自用 iOS 越狱工具，当前 RootHide 预发布版本 **1.16.2 / 135**，Rootless 仍为 **1.16.1**（稳定发布为 **1.15.14**）。提供一键改机、恢复原机、全局 Keychain 清理，以及同一 Wi-Fi 内的 HTTP 调用。无卡密、激活或远程授权。
+自用 iOS 越狱工具，当前 RootHide 预发布版本 **1.16.3 / 136**，Rootless 仍为 **1.16.1**（稳定发布为 **1.15.14**）。提供一键改机、恢复原机、全局 Keychain 清理，以及同一 Wi-Fi 内的 HTTP 调用。无卡密、激活或远程授权。
 
 | 越狱环境 | DEB 架构 | 下载 |
 | --- | --- | --- |
 | Rootless（固定 `/var/jb`） | `iphoneos-arm64` | [Rootless DEB](https://github.com/Pet743/mks-ios-spoof/releases/download/v1.16.1/mks_1.16.1_rootless_iphoneos-arm64.deb) |
-| RootHide（RootHide bootstrap + ElleKit） | `iphoneos-arm64e` | [RootHide DEB](https://github.com/Pet743/mks-ios-spoof/releases/download/v1.16.2/mks_1.16.2_roothide_iphoneos-arm64e.deb) |
+| RootHide（RootHide bootstrap + ElleKit） | `iphoneos-arm64e` | [RootHide DEB](https://github.com/Pet743/mks-ios-spoof/releases/download/v1.16.3/mks_1.16.3_roothide_iphoneos-arm64e.deb) |
 
 ## 1.16.1 更新与已知问题
 
