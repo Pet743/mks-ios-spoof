@@ -1,5 +1,7 @@
 # MKS 项目交接总文档
 
+2026-12-06 本地更新：从 v1.15.14 标签独立更新至 1.15.15 / 131。共享 MKSRespring 路径在桌面重启前调用 `launchctl kickstart -k system/com.apple.storekitd`，Rootless / RootHide、App / HTTP 均覆盖。RootHide 通用进程清单移除 storekitd，避免一次操作重复刷新。详见 [1.15.15](docs/releases/v1.15.15.md)。
+
 2026-11-26 本地更新：1.15.14 / 130 修复 RootHide 原机切换改机的 USB 信任问题，主界面显示版本。1.15.13 已复现设备公钥变化和 InvalidHostID；1.15.14 保留 lockdownd 原生身份并停止日常刷新，三轮/18 次配对与 AFC 检查通过。见 [USB 修复](docs/usb-trust-fix.md)。下文保留原交接记录。
 
 **当前结果：** 1.15.12 / 128 的无双重认证账号已完成正常退出、改机、一次密码登录和重开保持，用户后台确认机型、系统和 IMEI 一致。双重认证账号仍需验证后再次提交密码，同一身份诊断性重试可登录；Keychain 多次写入成功，尚未定位首次认证后的商店续接失败位置。不得把该诊断重试算成一次密码通过。当前手机保留启用状态及无双重认证账号的已登录现场，序列号 USMNVPCTKR。临时会话探针已移除，v1.15.4 原始标签与安装包保留。[当前证据及待办](docs/roothide-login-compatibility.md)。

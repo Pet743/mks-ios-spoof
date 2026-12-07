@@ -10,7 +10,8 @@ static int target(const char *name) {
         "AppStore", "akd", "accountsd", "amsaccountsd", "appstored",
         // lockdownd owns paired USB sessions and is deliberately left running.
         "itunesstored", "itunescloudd", "identityservicesd",
-        "adid", "fairplayd.H2", "storebookkeeperd", "storekitd", NULL
+        // storekitd is restarted once by launchctl in the shared respring path.
+        "adid", "fairplayd.H2", "storebookkeeperd", NULL
     };
     for (unsigned i=0; names[i]; i++) if (!strcmp(name,names[i])) return 1;
     return 0;

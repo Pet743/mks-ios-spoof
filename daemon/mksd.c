@@ -38,6 +38,29 @@ static void logmsg(const char *fmt, ...) {
     fprintf(f, "\n"); fclose(f);
 }
 
+static int restartStoreKit(void) {
+    const char *paths[] = {MKS_JB_PATH("/bin/launchctl"), "/bin/launchctl",
+                          MKS_JB_PATH("/usr/bin/launchctl"), "/usr/bin/launchctl", NULL};
+    for (int i = 0; paths[i]; i++) {
+        if (access(paths[i], X_OK) != 0) continue;
+        pid_t pid = 0;
+        // kickstart starts an idle service too; -k replaces an existing instance.
+        const char *argv[] = {paths[i], "kickstart", "-k", "system/com.apple.storekitd", NULL};
+        int r = posix_spawn(&pid, paths[i], NULL, NULL, (char *const *)argv, NULL);
+        logmsg("storekit restart spawn %s rc=%d pid=%d", paths[i], r, pid);
+        if (r != 0) continue;
+        int status = 0;
+        while (waitpid(pid, &status, 0) < 0) {
+            if (errno != EINTR) { logmsg("storekit restart wait errno=%d", errno); return -1; }
+        }
+        int succeeded = WIFEXITED(status) && WEXITSTATUS(status) == 0;
+        logmsg("storekit restart status=%d succeeded=%d", status, succeeded);
+        return succeeded ? 0 : -1;
+    }
+    logmsg("no usable launchctl for com.apple.storekitd");
+    return -1;
+}
+
 int MKSRespring(void) {
 #if defined(MKS_ROOTHIDE)
     MKSRefreshResult refresh;
@@ -46,6 +69,7 @@ int MKSRespring(void) {
            refresh.matched,refresh.signaled,refresh.finished,refresh.errors,refresh.timedOut,refreshed);
     if (refreshed) return -1;
 #endif
+    if (restartStoreKit() != 0) return -1;
     logmsg("respring requested -> killall SpringBoard");
     unlink(FLAG);
     const char *paths[] = {MKS_JB_PATH("/usr/bin/killall"), "/usr/bin/killall", MKS_JB_PATH("/bin/killall"), NULL};

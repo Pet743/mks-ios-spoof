@@ -28,8 +28,9 @@ int main(void) {
     Fixture f={0};MKSRefreshResult result;
     MKSProcessOps ops={&f,list,name,signalProcess,pauseProcess};
     int rc=MKSRefreshWithOps(&ops,&result);
-    int failures=(rc!=0)+(result.matched!=1)+(result.finished!=1)+
-        (f.kills!=1)+(!f.dead)+(result.errors!=0 || result.timedOut!=0);
+    // The dedicated launchctl restart owns StoreKit; do not kill it twice.
+    int failures=(rc!=0)+(result.matched!=0)+(result.finished!=0)+
+        (f.kills!=0)+(f.dead!=0)+(result.errors!=0 || result.timedOut!=0);
     printf("STOREKIT_REFRESH checks=6 failures=%d; host signals=0\n",failures);
     return failures?1:0;
 }

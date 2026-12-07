@@ -46,8 +46,8 @@ int main(void) {
     Fixture f={0};MKSRefreshResult result;MKSProcessOps ops={&f,list,name,signalProcess,pauseProcess};
     CHECK(MKSRefreshWithOps(&ops,&result)==0);
     CHECK(f.kills[0]==0 && f.gone[0]==0);
-    CHECK(f.kills[1]==1 && f.kills[2]==1 && f.kills[3]==0);
-    CHECK(result.matched==2 && result.signaled==2 && result.finished==2);
+    CHECK(f.kills[1]==1 && f.kills[2]==0 && f.kills[3]==0);
+    CHECK(result.matched==1 && result.signaled==1 && result.finished==1);
     CHECK(result.errors==0 && result.timedOut==0);
 #endif
     printf("USB_TRUST %s checks=%d failures=%d; host signals=0\n",scheme,checks,failures);
