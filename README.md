@@ -1,5 +1,9 @@
 # MKS 改机
 
+**当前发布 2.0.0 / 131：** 以 1.15.15 为功能基线，仅更新 App、HTTP、插件日志及安装包的版本号。RootHide 的 storekitd 注入、身份读取扩展和每次改机／恢复时重启服务的行为均沿用 1.15.15。[2.0.0 发布说明](docs/releases/v2.0.0.md)。
+
+[下载 2.0.0](https://github.com/Pet743/mks-ios-spoof/releases/tag/v2.0.0)：[RootHide](https://github.com/Pet743/mks-ios-spoof/releases/download/v2.0.0/mks_2.0.0_roothide_iphoneos-arm64e.deb) · [Rootless](https://github.com/Pet743/mks-ios-spoof/releases/download/v2.0.0/mks_2.0.0_rootless_iphoneos-arm64.deb)。以下为历史版本记录。
+
 **本地更新 1.15.15 / 131（基于 v1.15.14）：** Rootless / RootHide 每次改机保存后、重启桌面前，通过 `launchctl kickstart -k system/com.apple.storekitd` 重启 StoreKit 服务。恢复原机共用此路径；命令失败会返回失败状态。安装包及验证说明见 [1.15.15 更新](docs/releases/v1.15.15.md)。以下为历史版本记录。
 
 **本地候选 1.15.14 / 130：** 修复 RootHide 原机切换改机后的 USB 配对失效，配对服务保留原生身份且不再随改机刷新。真实 iOS 16.4.1 三轮改机/还原、18 次配对/AFC 检查通过，StoreKit 153 项读数匹配；主界面新增版本号和构建号。[修复与验收](docs/usb-trust-fix.md)。
