@@ -9,22 +9,24 @@
 | 主线基线 | 功能来源 | `storekitd` 注入 | `storekitd` 专用身份替换扩展 | 当前交付状态 |
 | --- | --- | --- | --- | --- |
 | **2.0.0 / 131** | 1.15.15 | 显式注入 | 保留；改机启用时使用改机参数 | 已发布 RootHide / Rootless DEB |
-| **3.0.0 / 300** | 1.15.16 | 正式过滤名单不包含该进程 | 继续移除 | RootHide 本地包已构建，GitHub 安装包待单独发布 |
+| **3.0.0 / 300** | 1.15.16 | 正式过滤名单不包含该进程 | 继续移除 | 已发布 RootHide 预发布包；内购 2063 尚未解决 |
 
 - **2.0.0 主线：会注入 `storekitd`，并启用身份替换扩展。** 包括该进程的 MG String、sysctl/sysctlbyname、系统版本字典及 IORegistry UUID/serial-number 专用读取覆盖。[2.0.0 发布说明](https://github.com/Pet743/mks-ios-spoof/blob/v2.0.0/docs/releases/v2.0.0.md)。
 - **3.0.0 主线：不向 `storekitd` 配置显式注入，不启用上述专用身份替换扩展。** 保留 1.15.16 的其他行为；插件入口取消按进程名直接排除 `storekitd`，若旧过滤配置或其他加载路径使插件进入该进程，则走普通初始化流程。
+
+**3.0.0 已知问题：** 真实设备复测仍出现内购 2063（服务器购买评估拒绝），具体触发因素尚未定位。[3.0.0 实现与验证说明](https://github.com/Pet743/mks-ios-spoof/blob/v3.0.0/docs/releases/v3.0.0.md)。
 
 这里“3.0.0 不动 `storekitd`”指上述注入和专用身份替换策略。改机／恢复时，两条基线仍保留 `launchctl kickstart -k system/com.apple.storekitd` 服务重启；`lockdownd` 的 USB 配对保护继续保留。
 
 ## 下载与版本选择
 
-[2.0.0 发布页](https://github.com/Pet743/mks-ios-spoof/releases/tag/v2.0.0) · [安装说明](docs/install.md) · [新设备：Mac + USB 安装 RootHide](docs/install-usb-roothide.md)
+[2.0.0 发布页](https://github.com/Pet743/mks-ios-spoof/releases/tag/v2.0.0) · [3.0.0 预发布页](https://github.com/Pet743/mks-ios-spoof/releases/tag/v3.0.0) · [安装说明](docs/install.md) · [新设备：Mac + USB 安装 RootHide](docs/install-usb-roothide.md)
 
 | 基线 | 越狱环境 | DEB 架构 | 下载 |
 | --- | --- | --- | --- |
 | 2.0.0 | Rootless（固定 `/var/jb`） | `iphoneos-arm64` | [Rootless DEB](https://github.com/Pet743/mks-ios-spoof/releases/download/v2.0.0/mks_2.0.0_rootless_iphoneos-arm64.deb) |
 | 2.0.0 | RootHide（RootHide bootstrap + ElleKit） | `iphoneos-arm64e` | [RootHide DEB](https://github.com/Pet743/mks-ios-spoof/releases/download/v2.0.0/mks_2.0.0_roothide_iphoneos-arm64e.deb) |
-| 3.0.0 | RootHide | `iphoneos-arm64e` | 本地已构建，GitHub 安装包待发布 |
+| 3.0.0 | RootHide | `iphoneos-arm64e` | [RootHide 3.0.0 预发布 DEB](https://github.com/Pet743/mks-ios-spoof/releases/download/v3.0.0/mks_3.0.0_roothide_iphoneos-arm64e.deb) |
 
 2.0.0 的校验文件见发布页 [SHA256SUMS](https://github.com/Pet743/mks-ios-spoof/releases/download/v2.0.0/SHA256SUMS)。1.15.x 和 1.16.x 的功能、实验及验收记录保留在下方历史章节；旧预发布的自定义版本、地区等功能以对应版本说明为准，后续从两条基线分别迭代。
 
