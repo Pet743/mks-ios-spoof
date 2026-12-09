@@ -182,8 +182,6 @@ def tweak_filter(scheme):
             'adid', 'homed', 'itunesstored', 'cloudd', 'familycircled',
             'storebookkeeperd', 'itunescloudd', 'identityservicesd', 'absd',
             'fairplayd.H2', 'SIMSetupUIService', 'accountsd', 'akd',
-            # StoreKit purchases run outside the App Store/UIKit processes.
-            'storekitd',
         ],
     }}
     return plistlib.dumps(info)

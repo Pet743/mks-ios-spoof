@@ -4,8 +4,8 @@
 
 static inline int MKSShouldInstallIdentityHooks(const char *processName) {
 #if defined(MKS_ROOTHIDE)
-    // USB pairing must see the same native identity in enabled/disabled modes.
-    // Keep this guard even if an older or broader injection filter loads MKS.
+    // USB pairing must not install identity hooks.
+    // storekitd follows the regular constructor when a loader selects it.
     if (processName && !strcmp(processName,"lockdownd")) return 0;
 #else
     (void)processName;

@@ -35,12 +35,14 @@ static void pauseProcess(void *context,unsigned milliseconds) {
 int main(void) {
 #if defined(MKS_ROOTHIDE)
     CHECK(!MKSShouldInstallIdentityHooks("lockdownd"));
+    CHECK(MKSShouldInstallIdentityHooks("storekitd"));
     const char *scheme="roothide";
 #else
     CHECK(MKSShouldInstallIdentityHooks("lockdownd"));
+    CHECK(MKSShouldInstallIdentityHooks("storekitd"));
     const char *scheme="rootless";
 #endif
-    const char *allowed[]={"AppStore","akd","accountsd","appstored","itunesstored","storekitd","lockdownd-helper","",NULL};
+    const char *allowed[]={"AppStore","akd","accountsd","appstored","itunesstored","storekitd-helper","lockdownd-helper","",NULL};
     for (unsigned i=0;i<sizeof(allowed)/sizeof(allowed[0]);i++) CHECK(MKSShouldInstallIdentityHooks(allowed[i]));
 #if defined(MKS_ROOTHIDE)
     Fixture f={0};MKSRefreshResult result;MKSProcessOps ops={&f,list,name,signalProcess,pauseProcess};

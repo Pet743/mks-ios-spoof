@@ -77,7 +77,7 @@ def verify_package(scheme, architecture, prefix, ipa):
             'Executables': ['SpringBoard', 'ptpd', 'lsd', 'appstored', 'atc', 'CommCenter',
                 'adid', 'homed', 'itunesstored', 'cloudd', 'familycircled',
                 'storebookkeeperd', 'itunescloudd', 'identityservicesd', 'absd',
-                'fairplayd.H2', 'SIMSetupUIService', 'accountsd', 'akd', 'storekitd'],
+                'fairplayd.H2', 'SIMSetupUIService', 'accountsd', 'akd'],
         }}
     assert tweak == expected_tweak, 'Packaged injection scope differs from the verified scheme'
     assert 'akd' in tweak['Filter']['Executables']
